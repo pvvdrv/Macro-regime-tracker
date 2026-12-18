@@ -83,6 +83,15 @@ def make_results_table(results):
     return f"<table>{''.join(rows)}</table>"
 
 
+# Compare with 60/40
+def describe_results(results):
+    gap = results.loc["Regime portfolio", "Yearly growth %"] - results.loc["60/40 mix", "Yearly growth %"]
+    if abs(gap) < 0.25:
+        return "Following the regimes did about as well as the plain 60/40 mix. It did not beat it."
+    word = "better" if gap > 0 else "worse"
+    return f"Following the regimes did {word} than the plain 60/40 mix, by {abs(gap):.1f}% a year."
+
+
 # Plain chart style
 def style_chart(chart, height, **layout):
     chart.update_layout(
@@ -181,3 +190,44 @@ def make_growth(values):
     chart.update_xaxes(showgrid=False, linecolor="#111", hoverformat="%B %Y")
     chart.update_yaxes(tickprefix="$", gridcolor="#e5e5e5", rangemode="tozero")
     return chart
+
+
+# Join names
+def join_names(names):
+    return " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
+
+
+# What we found
+def describe_findings(regimes, results, returns):
+    switches = (regimes != regimes.shift()).sum() - 1
+    length = len(regimes) / (switches + 1)
+
+    stocks = returns["Stocks"]
+    best, worst = stocks.idxmax(), stocks.idxmin()
+
+    # Within 0.05% counts as a tie
+    investments = returns.drop(columns="Months")
+    worked = [regime for regime, name in REGIME_INVESTMENTS.items()
+              if investments.loc[regime, name] >= investments.loc[regime].max() - 0.05]
+    failed = [regime for regime in REGIME_INVESTMENTS if regime not in worked]
+
+    patterns = []
+    if worked:
+        patterns.append(f"The investment we expected to do best did so, or tied for best, in {join_names(worked)}.")
+    if failed:
+        patterns.append(f"It did not in {join_names(failed)}.")
+
+    drops = results["Worst drop %"]
+    findings = [
+        ("The economy changes direction often.",
+         f"The regime has changed {switches} times since {regimes.index[0].year}, "
+         f"and each one lasts about {length:.0f} months on average."),
+        ("Stocks behave differently in each regime.",
+         f"They did best in {best}, with an average return of {stocks[best]:.1f}% a month, "
+         f"and worst in {worst}, with {stocks[worst]:.1f}%."),
+        ("The common patterns only held up some of the time.", " ".join(patterns)),
+        ("Knowing the regime is not the same as making more money.",
+         f"{describe_results(results)} The regime portfolio's worst drop was {abs(drops['Regime portfolio']):.1f}%, "
+         f"compared with {abs(drops['60/40 mix']):.1f}% for the 60/40 mix."),
+    ]
+    return "<ul>" + "".join(f"<li><strong>{title}</strong> {text}</li>" for title, text in findings) + "</ul>"

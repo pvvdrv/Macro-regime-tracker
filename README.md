@@ -236,6 +236,16 @@ This gets the latest data and saves the page as `docs/index.html`, which you can
 | `dashboard.py` | Builds the dashboard, using the layout in `template.html` |
 | `test_tracker.py` | Checks that the rules work, by running `pytest` |
 
+**Updating it each month**
+
+New growth and inflation numbers are usually out by the 20th. After that, run `python dashboard.py` again and push the new page:
+
+```bash
+git add docs/index.html
+git commit -m "Update dashboard"
+git push
+```
+
 ---
 
 ## Limits

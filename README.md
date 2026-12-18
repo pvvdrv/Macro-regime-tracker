@@ -194,7 +194,47 @@ It is updated by hand, so it shows the month it was last run. The results above 
 
 ## How to Run It
 
-*Coming soon. It will need Python and a free [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html).*
+You need Python 3.11 or newer, and a free [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html).
+
+**1. Download the project and install what it needs**
+
+```bash
+git clone https://github.com/pvvdrv/Macro-regime-tracker-updated.git
+cd Macro-regime-tracker-updated
+pip install -r requirements.txt
+```
+
+**2. Save your FRED key**
+
+On Windows, run this and then open a new terminal:
+
+```powershell
+setx FRED_API_KEY "your-key-here"
+```
+
+On Mac or Linux, run this in the terminal you are using:
+
+```bash
+export FRED_API_KEY="your-key-here"
+```
+
+Keep the key private, and never put it in the code.
+
+**3. Run it**
+
+```bash
+python dashboard.py
+```
+
+This gets the latest data and saves the page as `docs/index.html`, which you can open in a browser. Each step can also be run on its own:
+
+| File | What it does |
+| :--- | :--- |
+| `get_data.py` | Downloads the data and lists anything missing |
+| `find_regime.py` | Works out the regime for each month |
+| `portfolio.py` | Tests the portfolio and prints the results |
+| `dashboard.py` | Builds the dashboard, using the layout in `template.html` |
+| `test_tracker.py` | Checks that the rules work, by running `pytest` |
 
 ---
 

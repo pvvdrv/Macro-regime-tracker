@@ -11,7 +11,7 @@ The answers place the economy in one of four "regimes", which is just another wo
 
 **The goal is to understand the economy better, not to beat the market.**
 
-> **Status:** being built. The dashboard and setup steps will be added as each part is finished.
+**[Open the dashboard](https://pvvdrv.github.io/Macro-regime-tracker-updated/)** to see where the economy is now.
 
 ---
 
@@ -180,7 +180,15 @@ So the regimes do say something about how investments behave, but not enough to 
 
 ## Dashboard
 
-*Coming soon. One page showing the current regime, a map of the four regimes, the history, and how $100 would have grown.*
+The [dashboard](https://pvvdrv.github.io/Macro-regime-tracker-updated/) puts everything on one page:
+
+- **Where we are now:** the current regime, and what changed since last month.
+- **The map:** the last six months, placed on the four regimes.
+- **The calendar:** the regime for every month since 2006.
+- **What $100 would have become:** the regime portfolio next to the two alternatives.
+- **What we found:** the main lessons, and how the project can help.
+
+It is updated by hand, so it shows the month it was last run. The results above are from November 2026, so the dashboard may show newer numbers.
 
 ---
 

@@ -15,6 +15,11 @@ REGIME_COLOURS = {
     "Stagflation": "#a8322a",
     "Slowdown": "#2f5fb3",
 }
+LINE_STYLES = {
+    "Regime portfolio": {"color": "#111111", "width": 2.5},
+    "60/40 mix": {"color": "#8a4fb5", "width": 2},
+    "S&P 500": {"color": "#8c8c8c", "width": 2},
+}
 
 # Explaining regimes
 MEANINGS = {
@@ -66,6 +71,15 @@ def make_now_table(table):
     rows.append(table_row(["Regime", now["Regime"], before["Regime"]]))
     rows.append(table_row(["Portfolio leans towards", REGIME_INVESTMENTS[now["Regime"]],
                            REGIME_INVESTMENTS[before["Regime"]]]))
+    return f"<table>{''.join(rows)}</table>"
+
+
+# Results table
+def make_results_table(results):
+    rows = [table_row(["", "Yearly growth", "Worst drop", "$100 became"], "th", True)]
+    for name, row in results.iterrows():
+        rows.append(table_row([name.replace("&", "&amp;"), f"{row['Yearly growth %']:.1f}%",
+                               f"{row['Worst drop %']:.1f}%", f"${row['$100 became']:,.0f}"], numbers=True))
     return f"<table>{''.join(rows)}</table>"
 
 
@@ -153,3 +167,17 @@ def make_guide(regimes):
     return "<ul class=\"guide\">" + "".join(
         f'<li><span style="background: {colour}"></span>{name}, {share.get(name, 0):.0f}% of months</li>'
         for name, colour in REGIME_COLOURS.items()) + "</ul>"
+
+
+# Growth of $100
+def make_growth(values):
+    chart = go.Figure()
+    for name in ["S&P 500", "60/40 mix", "Regime portfolio"]:
+        chart.add_scatter(x=values.index.to_timestamp(how="end").normalize(), y=values[name], name=name.replace("&", "&amp;"),
+                          mode="lines", line=LINE_STYLES[name], hovertemplate="$%{y:,.0f}")
+
+    style_chart(chart, 380, hovermode="x unified",
+                legend={"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom", "traceorder": "reversed"})
+    chart.update_xaxes(showgrid=False, linecolor="#111", hoverformat="%B %Y")
+    chart.update_yaxes(tickprefix="$", gridcolor="#e5e5e5", rangemode="tozero")
+    return chart

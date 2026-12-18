@@ -1,11 +1,20 @@
 # Import packages
 from calendar import month_abbr
+from pathlib import Path
+from string import Template
 
 import plotly.graph_objects as go
 
-from portfolio import REGIME_INVESTMENTS
+from find_regime import find_regimes
+from get_data import get_economy, get_prices
+from portfolio import REGIME_INVESTMENTS, compare, get_results, get_values, line_up, regime_returns
+
+# File locations
+TEMPLATE = Path("template.html")
+PAGE = Path("docs/index.html")
 
 # Page settings
+FIRST_MONTH = "2006-02"
 MAP_MONTHS = 6
 
 # Naming colours
@@ -231,3 +240,36 @@ def describe_findings(regimes, results, returns):
          f"compared with {abs(drops['60/40 mix']):.1f}% for the 60/40 mix."),
     ]
     return "<ul>" + "".join(f"<li><strong>{title}</strong> {text}</li>" for title, text in findings) + "</ul>"
+
+
+# Build the page
+def build_page(table, prices):
+    matched, returns = line_up(table["Regime"], prices)
+    values = get_values(get_results(matched, returns))
+    results = compare(values)
+    regimes = table["Regime"].loc[FIRST_MONTH:]
+    month = table.index[-1]
+
+    return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
+        month=long_month(month),
+        data_month=long_month(month - 1),
+        regime=table["Regime"].iloc[-1],
+        meaning=MEANINGS[table["Regime"].iloc[-1]],
+        change=describe_change(table),
+        now_table=make_now_table(table),
+        map_chart=chart_html(make_map(table), "map", first=True),
+        guide=make_guide(regimes),
+        calendar_chart=chart_html(make_calendar(regimes), "calendar"),
+        growth_chart=chart_html(make_growth(values), "growth"),
+        results_table=make_results_table(results),
+        findings=describe_findings(regimes, results, regime_returns(matched, returns)),
+        period=f"From the end of {long_month(values.index[0])} to the end of {long_month(values.index[-1])}",
+    )
+
+
+# Save the page
+if __name__ == "__main__":
+    page = build_page(find_regimes(get_economy()), get_prices())
+    PAGE.parent.mkdir(exist_ok=True)
+    PAGE.write_text(page, encoding="utf-8")
+    print(f"Saved {PAGE}")

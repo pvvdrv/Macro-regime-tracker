@@ -1,11 +1,13 @@
 # Macro Regime Tracker
 
-A simple Python project that asks two questions about the US economy every month:
+The economy is always changing. Sometimes it is growing quickly, sometimes it is losing steam, and prices can rise faster or slower along the way. Different investments tend to do well at different times.
+
+This is a simple Python project that tries to make sense of that. Every month, it asks two questions about the US economy:
 
 1. Is **growth** speeding up or slowing down?
 2. Is **inflation** speeding up or slowing down?
 
-The answers place the economy in one of four "regimes". Each regime is matched with one type of investment, and the project tests what would have happened if a portfolio had leaned towards that investment.
+The answers place the economy in one of four "regimes", which is just another word for the type of environment we are in. Each regime is matched with one type of investment, and the project tests what would have happened if a portfolio had leaned towards that investment.
 
 **The goal is to understand the economy better, not to beat the market.**
 
@@ -15,6 +17,8 @@ The answers place the economy in one of four "regimes". Each regime is matched w
 
 ## The Four Regimes
 
+Growth can be speeding up or slowing down, and so can inflation. Put the two together and there are four possible combinations. Each one has a name, and an investment that would be expected to do well in it.
+
 | Regime | Growth | Inflation | Leans towards | Why |
 | :--- | :---: | :---: | :--- | :--- |
 | **Goldilocks** | Speeding up | Slowing down | Stocks | Companies are growing and prices are under control. |
@@ -22,13 +26,13 @@ The answers place the economy in one of four "regimes". Each regime is matched w
 | **Stagflation** | Slowing down | Speeding up | Gold | Companies are squeezed, and many people use gold to protect their money. |
 | **Slowdown** | Slowing down | Slowing down | Bonds | Interest rates often fall, which lifts the price of existing bonds. |
 
-These are common patterns, not guarantees. Part of this project is checking how often they really held up.
+These are common patterns, not guarantees. Markets can move for many other reasons, so part of this project is checking how often these patterns really held up.
 
 ---
 
 ## The Data
 
-All of the data is free.
+The project needs two kinds of data: numbers that describe the economy, and prices for the four investments. All of it is free and updated regularly.
 
 | What | Source | Code |
 | :--- | :--- | :--- |
@@ -45,31 +49,33 @@ FRED is the free database run by the Federal Reserve Bank of St. Louis. The test
 
 ## How It Decides
 
+The model does not try to predict the future. It looks at the latest numbers, compares them with the recent past, and follows the same four steps every month. Growth and inflation both go through steps 1 to 3 separately. Step 4 then uses the two answers together.
+
 ### Step 1: Yearly change
 
-Compare this month with the same month last year.
+A single month does not say much on its own, so we compare it with the same month last year. Looking over a full year gives a steadier picture than looking at one month at a time.
 
-```text
-Yearly change (%) = (this month / same month last year - 1) x 100
-```
+$$
+\text{Yearly change} = \left( \frac{\text{This month}}{\text{Same month last year}} - 1 \right) \times 100
+$$
 
 *Example: a price index goes from 100 to 103 in a year. The yearly change is 3%.*
 
 ### Step 2: Trend
 
-Take the average of the last 6 yearly changes, including this month's. This smooths out the noise.
+Monthly numbers jump around, so we also need to know what has been normal lately. To find that, we take the average of the last 6 yearly changes, including this month's.
 
-```text
-Trend = average of the last 6 yearly changes
-```
+$$
+\text{Trend} = \frac{\text{Sum of the last 6 yearly changes}}{6}
+$$
 
 ### Step 3: Momentum
 
-Compare the latest number with its trend.
+Now we compare the latest yearly change with its trend. This tells us the direction things are moving in, which matters more here than how high or low the number is.
 
-```text
-Momentum = yearly change - trend
-```
+$$
+\text{Momentum} = \text{Yearly change} - \text{Trend}
+$$
 
 - Above 0 means **speeding up**.
 - 0 or below means **slowing down**.
@@ -78,7 +84,7 @@ Momentum = yearly change - trend
 
 ### Step 4: Wait for two months in a row
 
-One odd month should not change the whole picture. A new regime only counts once it shows up **two months in a row**. Until then, the model keeps the old one.
+One odd month should not change the whole picture, and switching back and forth too often is not useful. So a new regime only counts once it shows up **two months in a row**. Until then, the model keeps the old one.
 
 | Month | What the data says | Regime used |
 | :--- | :--- | :--- |
@@ -88,17 +94,19 @@ One odd month should not change the whole picture. A new regime only counts once
 
 ### Keeping the test fair
 
-Growth and inflation numbers come out a few weeks after the month ends. The model therefore uses them **one month late**, so it never acts on a number before it was published. If a number is never published, the model uses the last one available.
+When testing an idea on the past, it is easy to cheat by accident and use information nobody had yet. Growth and inflation numbers, for example, come out a few weeks after the month ends. The model therefore uses them **one month late**, so it never acts on a number before it was published. If a number is never published, the model uses the last one available.
 
 ---
 
 ## The Portfolio
 
-Most of the money stays in a steady mix of 60% stocks and 40% bonds. Only a small part moves with the regime.
+Putting all the money into one investment is risky, because the model will sometimes be wrong. Instead, most of the money stays in a steady mix of 60% stocks and 40% bonds, and only a small part moves with the regime.
 
-```text
-Portfolio = 80% in the 60/40 mix + 20% in the regime's investment
-```
+$$
+\text{Portfolio} = 0.8 \times \text{60/40 mix} + 0.2 \times \text{Regime investment}
+$$
+
+That works out to the following:
 
 | Regime | Stocks | Bonds | Gold | Commodities |
 | :--- | ---: | ---: | ---: | ---: |
@@ -107,7 +115,7 @@ Portfolio = 80% in the 60/40 mix + 20% in the regime's investment
 | Stagflation | 48% | 32% | 20% | - |
 | Slowdown | 48% | 52% | - | - |
 
-The portfolio is reset to these weights every month.
+Prices move during the month, so the portfolio is set back to these weights every month.
 
 ---
 
@@ -115,25 +123,26 @@ The portfolio is reset to these weights every month.
 
 *Coming soon. The numbers will come straight from the finished code.*
 
-The portfolio will be compared with two simple alternatives:
+A result only means something next to an alternative. The portfolio will be compared with two simple ones that anyone could follow without a model:
 
 - a plain 60% stocks and 40% bonds mix
 - the S&P 500 on its own
 
+Two numbers will be used to compare them: one for how much the money grew, and one for how bad the worst moment was.
+
 **Yearly growth** is the steady yearly rate that gets you from the start value to the end value.
 
-```text
-Yearly growth (%) = ((end value / start value) ^ (1 / years) - 1) x 100
-```
+$$
+\text{Yearly growth} = \left[ \left( \frac{\text{End value}}{\text{Start value}} \right)^{\frac{1}{\text{Years}}} - 1 \right] \times 100
+$$
 
 *Example: $100 becomes $200 in 10 years. That is about 7.2% a year.*
 
-**Worst drop** is the biggest fall from a previous high.
+**Worst drop** is the biggest fall from a previous high. It shows how painful the hardest period would have been. We work out the drop for every month, and the worst drop is the largest one.
 
-```text
-Drop (%) = (value today / highest value so far - 1) x 100
-Worst drop = the lowest of these numbers
-```
+$$
+\text{Drop} = \left( \frac{\text{Value now}}{\text{Highest value so far}} - 1 \right) \times 100
+$$
 
 *Example: a portfolio reaches $120, then falls to $90. That is a drop of 25%.*
 
@@ -152,6 +161,8 @@ Worst drop = the lowest of these numbers
 ---
 
 ## Limits
+
+This is a simple model of a complicated world, so it is worth being clear about what it cannot do.
 
 - **The past is not the future.** A good result in this test does not mean it will work from here.
 - **Short history.** The test covers about 20 years, so luck can play a big part.

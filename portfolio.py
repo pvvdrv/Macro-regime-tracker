@@ -52,3 +52,23 @@ def get_values(results):
     values = START_VALUE * (1 + results).cumprod()
     values.loc[values.index[0] - 1] = START_VALUE
     return values.sort_index()
+
+
+# Yearly growth
+def yearly_growth(values):
+    years = (len(values) - 1) / 12
+    return ((values.iloc[-1] / values.iloc[0]) ** (1 / years) - 1) * 100
+
+
+# Worst drop
+def worst_drop(values):
+    return ((values / values.cummax() - 1) * 100).min()
+
+
+# Compare portfolios
+def compare(values):
+    return pd.DataFrame({
+        "Yearly growth %": yearly_growth(values),
+        "Worst drop %": worst_drop(values),
+        "$100 became": values.iloc[-1],
+    })

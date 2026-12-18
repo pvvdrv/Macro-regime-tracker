@@ -11,7 +11,7 @@ The answers place the economy in one of four "regimes", which is just another wo
 
 **The goal is to understand the economy better, not to beat the market.**
 
-> **Status:** being built. The results, dashboard link and setup steps will be added as each part is finished.
+> **Status:** being built. The dashboard and setup steps will be added as each part is finished.
 
 ---
 
@@ -123,14 +123,12 @@ Prices move during the month, so the portfolio is set back to these weights ever
 
 ## Results
 
-*Coming soon. The numbers will come straight from the finished code.*
-
-A result only means something next to an alternative. The portfolio will be compared with two simple ones that anyone could follow without a model:
+A result only means something next to an alternative. The portfolio is compared with two simple ones that anyone could follow without a model:
 
 - a plain 60% stocks and 40% bonds mix
 - the S&P 500 on its own
 
-Two numbers will be used to compare them: one for how much the money grew, and one for how bad the worst moment was.
+Two numbers are used to compare them: one for how much the money grew, and one for how bad the worst moment was.
 
 **Yearly growth** is the steady yearly rate that gets you from the start value to the end value.
 
@@ -147,6 +145,36 @@ $$
 $$
 
 *Example: a portfolio reaches $120, then falls to $90. That is a drop of 25%.*
+
+### How it did
+
+This is what would have happened to $100 from the end of February 2006 to the end of November 2026.
+
+| | Yearly growth | Worst drop | $100 became |
+| :--- | ---: | ---: | ---: |
+| **Regime portfolio** | 8.0% | -26.9% | $491 |
+| 60/40 mix | 8.0% | -28.5% | $499 |
+| S&P 500 | 10.8% | -50.8% | $834 |
+
+**Following the regimes did not beat a plain 60/40 mix.** The growth was almost the same, and the worst drop was only slightly smaller. The S&P 500 grew the most, but at one point it lost about half its value.
+
+### Did the patterns hold up?
+
+This table shows the average monthly return of each investment in each regime. The one the model leans towards is in bold.
+
+| Regime | Months | Stocks | Bonds | Gold | Commodities |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Goldilocks | 48 | **1.77%** | 0.77% | 1.55% | 0.60% |
+| Reflation | 59 | 1.14% | -0.07% | 0.97% | **1.14%** |
+| Stagflation | 60 | -0.06% | 1.02% | **0.47%** | -0.93% |
+| Slowdown | 82 | 1.08% | **-0.23%** | 0.61% | 0.54% |
+
+- **Goldilocks** worked as expected, with stocks doing best.
+- **Reflation** was good for commodities, but stocks did just as well.
+- **Stagflation** was bad for stocks, as expected. Gold did better than stocks, but bonds did better than gold.
+- **Slowdown** did not work. Bonds were expected to do best, and they did worst.
+
+So the regimes do say something about how investments behave, but not enough to rely on them for investing.
 
 ---
 

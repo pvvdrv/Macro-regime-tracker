@@ -1,5 +1,20 @@
 # Import packages
+from calendar import month_abbr
+
+import plotly.graph_objects as go
+
 from portfolio import REGIME_INVESTMENTS
+
+# Page settings
+MAP_MONTHS = 6
+
+# Naming colours
+REGIME_COLOURS = {
+    "Goldilocks": "#2fa36b",
+    "Reflation": "#e8a317",
+    "Stagflation": "#a8322a",
+    "Slowdown": "#2f5fb3",
+}
 
 # Explaining regimes
 MEANINGS = {
@@ -52,3 +67,89 @@ def make_now_table(table):
     rows.append(table_row(["Portfolio leans towards", REGIME_INVESTMENTS[now["Regime"]],
                            REGIME_INVESTMENTS[before["Regime"]]]))
     return f"<table>{''.join(rows)}</table>"
+
+
+# Plain chart style
+def style_chart(chart, height, **layout):
+    chart.update_layout(
+        height=height, margin={"l": 8, "r": 8, "t": 8, "b": 8},
+        paper_bgcolor="white", plot_bgcolor="white",
+        font={"family": "Arial, Helvetica, sans-serif", "size": 13, "color": "#333"},
+        hoverlabel={"bgcolor": "white", "font": {"color": "#111"}}, **layout)
+    chart.update_xaxes(fixedrange=True, automargin=True)
+    chart.update_yaxes(fixedrange=True, automargin=True)
+
+
+# Chart to HTML
+def chart_html(chart, name, first=False):
+    return chart.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
+                         div_id=name, config={"displayModeBar": False, "responsive": True})
+
+
+# Four-box map
+def make_map(table):
+    recent = table.tail(MAP_MONTHS)
+    latest = recent["Growth"].iloc[-1]
+    limit = max(0.5, recent[["Growth", "Inflation"]].abs().max().max() * 1.3)
+    boxes = {"Goldilocks": (-1, 1), "Reflation": (1, 1), "Slowdown": (-1, -1), "Stagflation": (1, -1)}
+
+    chart = go.Figure()
+    for regime, (x, y) in boxes.items():
+        chart.add_shape(type="rect", x0=0, x1=x * limit, y0=0, y1=y * limit, layer="below",
+                        line_width=0, fillcolor=REGIME_COLOURS[regime], opacity=0.12)
+        chart.add_annotation(x=x * limit * 0.96, y=y * limit * 0.96, text=f"<b>{regime}</b>", showarrow=False,
+                             xanchor="right" if x > 0 else "left", yanchor="top" if y > 0 else "bottom",
+                             font={"size": 15, "color": "#111"})
+
+    chart.add_scatter(
+        x=recent["Inflation"], y=recent["Growth"], mode="lines+markers+text", showlegend=False,
+        line={"color": "#777", "width": 1.5},
+        marker={"opacity": 1, "size": [8] * (len(recent) - 1) + [15], "color": ["#777"] * (len(recent) - 1) + ["#111"]},
+        text=[month.strftime("%b") for month in recent.index],
+        textposition=["top center" if growth >= latest else "bottom center" for growth in recent["Growth"]],
+        hovertext=[f"{long_month(month)}<br>Growth: {direction(row['Growth']).lower()}"
+                   f"<br>Inflation: {direction(row['Inflation']).lower()}" for month, row in recent.iterrows()],
+        hoverinfo="text")
+
+    style_chart(chart, 420)
+    axis = {"range": [-limit, limit], "showticklabels": False, "showgrid": False,
+            "zeroline": True, "zerolinecolor": "#111", "zerolinewidth": 1}
+    chart.update_xaxes(title="← Inflation slowing down  |  speeding up →", **axis)
+    chart.update_yaxes(title="← Growth slowing down  |  speeding up →", **axis)
+    return chart
+
+
+# Regime calendar
+def make_calendar(regimes):
+    names = list(REGIME_COLOURS)
+    years = range(regimes.index[0].year, regimes.index[-1].year + 1)
+    months = list(month_abbr)[1:]
+
+    # One box per month
+    boxes = [[None] * 12 for _ in years]
+    labels = [[""] * 12 for _ in years]
+    for month, regime in regimes.items():
+        row, column = month.year - years[0], month.month - 1
+        boxes[row][column] = names.index(regime)
+        labels[row][column] = f"{long_month(month)}: {regime}"
+
+    # One colour per regime
+    colours = []
+    for number, name in enumerate(names):
+        colours += [[number / 4, REGIME_COLOURS[name]], [(number + 1) / 4, REGIME_COLOURS[name]]]
+
+    chart = go.Figure(go.Heatmap(
+        x=months, y=[str(year) for year in years], z=boxes, text=labels, hoverinfo="text",
+        colorscale=colours, zmin=-0.5, zmax=3.5, showscale=False, xgap=2, ygap=2, hoverongaps=False))
+    style_chart(chart, 24 * len(years) + 40)
+    chart.update_xaxes(side="top", showgrid=False, tickangle=0)
+    chart.update_yaxes(type="category", autorange="reversed", showgrid=False, dtick=1)
+    return chart
+
+
+# Calendar colour guide
+def make_guide(regimes):
+    share = regimes.value_counts(normalize=True) * 100
+    return "<ul class=\"guide\">" + "".join(
+        f'<li><span style="background: {colour}"></span>{name}, {share.get(name, 0):.0f}% of months</li>'
+        for name, colour in REGIME_COLOURS.items()) + "</ul>"

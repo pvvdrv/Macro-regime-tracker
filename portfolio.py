@@ -1,6 +1,10 @@
+# Import packages
+import pandas as pd
+
 # Portfolio settings
 BASE_MIX = {"Stocks": 0.6, "Bonds": 0.4}
 REGIME_SHARE = 0.2
+START_VALUE = 100
 
 # Matching investments
 REGIME_INVESTMENTS = {
@@ -17,3 +21,34 @@ def get_weights(regime):
     investment = REGIME_INVESTMENTS[regime]
     weights[investment] = weights.get(investment, 0) + REGIME_SHARE
     return weights
+
+
+# Mix returns together
+def mix_returns(returns, weights):
+    return sum(returns[name] * share for name, share in weights.items())
+
+
+# Line up months
+def line_up(regimes, prices):
+    returns = prices.pct_change().iloc[1:]
+
+    # Use last month's regime
+    regimes = regimes.shift(1).reindex(returns.index)
+    return regimes, returns
+
+
+# Monthly results
+def get_results(regimes, returns):
+    return pd.DataFrame({
+        "Regime portfolio": [mix_returns(returns.loc[month], get_weights(regime))
+                             for month, regime in regimes.items()],
+        "60/40 mix": mix_returns(returns, BASE_MIX),
+        "S&P 500": returns["Stocks"],
+    }, index=returns.index)
+
+
+# Growth of $100
+def get_values(results):
+    values = START_VALUE * (1 + results).cumprod()
+    values.loc[values.index[0] - 1] = START_VALUE
+    return values.sort_index()

@@ -72,3 +72,10 @@ def compare(values):
         "Worst drop %": worst_drop(values),
         "$100 became": values.iloc[-1],
     })
+
+
+# Average return per regime
+def regime_returns(regimes, returns):
+    table = (returns * 100).groupby(regimes).mean()
+    table.insert(0, "Months", regimes.value_counts())
+    return table.reindex(list(REGIME_INVESTMENTS))

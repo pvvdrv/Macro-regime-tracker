@@ -1,6 +1,8 @@
 # Import packages
 import pandas as pd
 
+from get_data import get_economy
+
 # Model settings
 TREND_MONTHS = 6
 DELAY_MONTHS = 1
@@ -45,3 +47,19 @@ def confirm_regimes(signals):
     for previous, current in zip(signals, signals.iloc[1:]):
         confirmed.append(current if current == previous else confirmed[-1])
     return pd.Series(confirmed, index=signals.index)
+
+
+# Put it together
+def find_regimes(economy):
+    table = get_momentum(economy)
+    table["Signal"] = name_regimes(table)
+    table["Regime"] = confirm_regimes(table["Signal"])
+    return table
+
+
+# Show results
+if __name__ == "__main__":
+    table = find_regimes(get_economy())
+
+    print(table.tail(6).round(2).to_string())
+    print(f"\nRegime now ({table.index[-1]}): {table['Regime'].iloc[-1]}")

@@ -42,3 +42,21 @@ def test_momentum():
     changes = [(growth.iloc[n] / growth.iloc[n - 12] - 1) * 100 for n in range(24, 30)]
     expected = changes[-1] - sum(changes) / 6
     assert get_momentum(economy)["Growth"].iloc[-1] == pytest.approx(expected)
+
+
+# Publication delay
+def test_one_month_delay():
+    economy = made_up_economy()
+    assert get_momentum(economy).index[-1] == economy.index[-1] + 1
+
+
+# Missing number
+def test_missing_number():
+    economy = made_up_economy()
+    inflation = economy["Inflation"].copy()
+    economy.loc[economy.index[27], "Inflation"] = None
+
+    changes = [(inflation.iloc[n] / inflation.iloc[n - 12] - 1) * 100 for n in range(24, 30)]
+    changes[3] = changes[2]
+    expected = changes[-1] - sum(changes) / 6
+    assert get_momentum(economy)["Inflation"].iloc[-1] == pytest.approx(expected)

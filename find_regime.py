@@ -37,3 +37,11 @@ def name_regimes(momentum):
     speeding_up = momentum > 0
     names = [REGIMES[pair] for pair in zip(speeding_up["Growth"], speeding_up["Inflation"])]
     return pd.Series(names, index=momentum.index)
+
+
+# Two-month wait
+def confirm_regimes(signals):
+    confirmed = [signals.iloc[0]]
+    for previous, current in zip(signals, signals.iloc[1:]):
+        confirmed.append(current if current == previous else confirmed[-1])
+    return pd.Series(confirmed, index=signals.index)

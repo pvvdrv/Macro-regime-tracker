@@ -1,6 +1,9 @@
 # Import packages
 import pandas as pd
 
+from find_regime import find_regimes
+from get_data import get_economy, get_prices
+
 # Portfolio settings
 BASE_MIX = {"Stocks": 0.6, "Bonds": 0.4}
 REGIME_SHARE = 0.2
@@ -79,3 +82,15 @@ def regime_returns(regimes, returns):
     table = (returns * 100).groupby(regimes).mean()
     table.insert(0, "Months", regimes.value_counts())
     return table.reindex(list(REGIME_INVESTMENTS))
+
+
+# Show results
+if __name__ == "__main__":
+    regimes = find_regimes(get_economy())["Regime"]
+    regimes, returns = line_up(regimes, get_prices())
+    values = get_values(get_results(regimes, returns))
+
+    print(f"\n{returns.index[0]} to {returns.index[-1]}, {len(returns)} months\n")
+    print(compare(values).round(1).to_string())
+    print("\nAverage monthly return in each regime (%)\n")
+    print(regime_returns(regimes, returns).round(2).to_string())

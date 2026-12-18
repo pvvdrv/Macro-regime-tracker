@@ -94,7 +94,9 @@ One odd month should not change the whole picture, and switching back and forth 
 
 ### Keeping the test fair
 
-When testing an idea on the past, it is easy to cheat by accident and use information nobody had yet. Growth and inflation numbers, for example, come out a few weeks after the month ends. The model therefore uses them **one month late**, so it never acts on a number before it was published. If a number is never published, the model uses the last one available.
+When testing an idea on the past, it is easy to cheat by accident and use information nobody had yet. Growth and inflation numbers, for example, come out a few weeks after the month ends. The model therefore uses them **one month late**, so it does not act on a number before it was published. The only exception is late 2025, when a US government shutdown delayed two of the growth reports for longer than that.
+
+The same shutdown meant the October 2025 inflation number was never published. When a number is missing, the model reuses the last yearly change it could work out.
 
 ---
 

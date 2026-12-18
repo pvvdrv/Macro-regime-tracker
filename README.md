@@ -11,7 +11,7 @@ The answers place the economy in one of four "regimes", which is just another wo
 
 **The goal is to understand the economy better, not to beat the market.**
 
-**[Open the dashboard](https://pvvdrv.github.io/Macro-regime-tracker-updated/)** to see where the economy is now.
+**[Open the dashboard](https://pvvdrv.github.io/Macro-regime-tracker/)** to see where the economy is now.
 
 ---
 
@@ -180,7 +180,7 @@ So the regimes do say something about how investments behave, but not enough to 
 
 ## Dashboard
 
-The [dashboard](https://pvvdrv.github.io/Macro-regime-tracker-updated/) puts everything on one page:
+The [dashboard](https://pvvdrv.github.io/Macro-regime-tracker/) puts everything on one page:
 
 - **Where we are now:** the current regime, and what changed since last month.
 - **The map:** the last six months, placed on the four regimes.
@@ -199,8 +199,8 @@ You need Python 3.11 or newer, and a free [FRED API key](https://fred.stlouisfed
 **1. Download the project and install what it needs**
 
 ```bash
-git clone https://github.com/pvvdrv/Macro-regime-tracker-updated.git
-cd Macro-regime-tracker-updated
+git clone https://github.com/pvvdrv/Macro-regime-tracker.git
+cd Macro-regime-tracker
 pip install -r requirements.txt
 ```
 

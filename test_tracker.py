@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from find_regime import confirm_regimes, get_momentum, name_regimes
+from portfolio import get_results, get_weights, line_up, worst_drop, yearly_growth
 
 
 # Made-up months
@@ -60,3 +61,40 @@ def test_missing_number():
     changes[3] = changes[2]
     expected = changes[-1] - sum(changes) / 6
     assert get_momentum(economy)["Inflation"].iloc[-1] == pytest.approx(expected)
+
+
+# Portfolio weights
+@pytest.mark.parametrize("regime, expected", [
+    ("Goldilocks", {"Stocks": 0.68, "Bonds": 0.32}),
+    ("Reflation", {"Stocks": 0.48, "Bonds": 0.32, "Commodities": 0.20}),
+    ("Stagflation", {"Stocks": 0.48, "Bonds": 0.32, "Gold": 0.20}),
+    ("Slowdown", {"Stocks": 0.48, "Bonds": 0.52}),
+])
+def test_weights(regime, expected):
+    weights = get_weights(regime)
+    assert weights == pytest.approx(expected)
+    assert sum(weights.values()) == pytest.approx(1)
+
+
+# Last month's regime
+def test_uses_last_months_regime():
+    index = months(3)
+    prices = pd.DataFrame({"Stocks": [100, 100, 100], "Bonds": [100, 100, 100],
+                           "Gold": [100, 110, 110], "Commodities": [100, 100, 150]},
+                          index=index, dtype=float)
+    regimes = pd.Series(["Stagflation", "Reflation", "Goldilocks"], index=index)
+
+    results = get_results(*line_up(regimes, prices))["Regime portfolio"]
+    assert list(results.index) == list(index[1:])
+    assert list(results) == pytest.approx([0.2 * 0.10, 0.2 * 0.50])
+
+
+# README examples
+def test_yearly_growth():
+    values = pd.Series([100.0] * 120 + [200.0])
+    assert yearly_growth(values) == pytest.approx(7.2, abs=0.05)
+
+
+def test_worst_drop():
+    values = pd.Series([100.0, 120.0, 90.0, 130.0])
+    assert worst_drop(values) == pytest.approx(-25)

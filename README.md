@@ -238,11 +238,7 @@ This gets the latest data and saves the page as `docs/index.html`, which you can
 
 **Updating it each month**
 
-The dashboard now updates itself. A GitHub Action (`.github/workflows/update-dashboard.yml`) runs every morning, rebuilds the page and saves it only if there are new numbers, which usually happens once a month after the new data are published. It can also be run by hand from the **Actions** tab.
-
-It needs the FRED key saved as a repository secret called `FRED_API_KEY` (**Settings → Secrets and variables → Actions → New repository secret**).
-
-To update by hand instead, run `python dashboard.py` and push the new page:
+New growth and inflation numbers are usually out by the 20th. After that, run `python dashboard.py` again and push the new page:
 
 ```bash
 git add docs/index.html

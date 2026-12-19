@@ -27,9 +27,10 @@ def get_economy():
         for name, code in ECONOMY.items()
     })
 
-    # One row per month
+    # One row per month, with a row for any missing month
     economy.index = economy.index.to_period("M")
-    return economy.asfreq("M")
+    months = pd.period_range(economy.index[0], economy.index[-1], freq="M")
+    return economy.reindex(months)
 
 
 # Get investment prices
